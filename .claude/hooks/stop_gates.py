@@ -25,7 +25,7 @@ def changed_files(root: Path) -> list[str]:
     try:
         out = subprocess.run(
             ["git", "status", "--porcelain", "--untracked-files=all"],
-            cwd=root, capture_output=True, text=True, check=True,
+            cwd=root, capture_output=True, check=True, encoding="utf-8", errors="replace",
         ).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
         return ["?"]  # sem git: roda os gates por segurança
@@ -39,7 +39,7 @@ def changed_files(root: Path) -> list[str]:
 
 def main() -> int:
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
     except json.JSONDecodeError:
         data = {}
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
@@ -57,7 +57,8 @@ def main() -> int:
 
     result = subprocess.run(
         ["bash", "scripts/gates.sh", "--fast"],
-        cwd=root, capture_output=True, text=True, timeout=600,
+        cwd=root, capture_output=True, timeout=600,
+        encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"},
     )
     if result.returncode == 0:
         counter.unlink(missing_ok=True)
@@ -73,7 +74,7 @@ def main() -> int:
         print(json.dumps({
             "systemMessage": f"[phoenix] Gates ainda vermelhos após {MAX_BLOCKS} tentativas. "
                              "Liberando para você decidir. Rode scripts/gates.sh para ver os detalhes.",
-        }, ensure_ascii=False))
+        }))
         return 0
 
     state_dir.mkdir(exist_ok=True)
@@ -85,7 +86,7 @@ def main() -> int:
             "até tudo passar. Não altere spec/ nem evals/ para fazer passar — se um eval parecer "
             "errado, pare e pergunte ao usuário.\n\n" + tail
         ),
-    }, ensure_ascii=False))
+    }))
     return 0
 
 

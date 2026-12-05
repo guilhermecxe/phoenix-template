@@ -16,6 +16,8 @@
 set -u
 cd "$(dirname "$0")/.."
 
+# Saída em UTF-8 também no Windows (onde o padrão do Python é cp1252).
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 export PHOENIX_FAST=0
 [ "${1:-}" = "--fast" ] && PHOENIX_FAST=1
 

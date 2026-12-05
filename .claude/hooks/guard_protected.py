@@ -77,14 +77,14 @@ def ask(reason: str) -> None:
                     "permissionDecisionReason": reason,
                 }
             },
-            ensure_ascii=False,
         )
     )
 
 
 def main() -> int:
     try:
-        data = json.load(sys.stdin)
+        # Lê bytes e decodifica como UTF-8: no Windows o stdin padrão usa cp1252.
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
     except json.JSONDecodeError:
         return 0
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
