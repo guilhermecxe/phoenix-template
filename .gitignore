@@ -1,0 +1,7 @@
+# Estado local do processo Phoenix
+.phoenix/
+.claude/settings.local.json
+
+# Comuns (o /iniciar acrescenta os da stack)
+__pycache__/
+.DS_Store

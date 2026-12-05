@@ -1,0 +1,56 @@
+name: gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Ambiente do projeto: substitua pela instalação da sua stack (o /iniciar faz isso).
+      # Exemplos:
+      #   Python: - uses: astral-sh/setup-uv@v6  +  - run: uv sync
+      #   Node:   - uses: actions/setup-node@v4  +  - run: npm ci
+      #   Go:     - uses: actions/setup-go@v5
+      #   Rust:   - uses: dtolnay/rust-toolchain@stable
+      - name: Ambiente do projeto
+        run: echo "nenhuma stack configurada ainda"
+
+      - name: Gates
+        run: bash scripts/gates.sh
+
+  fonte-da-verdade:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resumo das alterações em spec/evals/decisões
+        run: |
+          base="origin/${{ github.base_ref }}"
+          changed=$(git diff --name-status "$base"...HEAD -- spec evals decisions || true)
+          {
+            echo "## Fonte da verdade"
+            if [ -z "$changed" ]; then
+              echo "Nenhuma alteração em spec/, evals/ ou decisions/."
+            else
+              echo "Este PR altera arquivos protegidos — revisão obrigatória (CODEOWNERS):"
+              echo '```'
+              echo "$changed"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Evals apagados precisam de item removido na spec
+        run: |
+          base="origin/${{ github.base_ref }}"
+          deleted=$(git diff --name-only --diff-filter=D "$base"...HEAD -- evals || true)
+          if [ -n "$deleted" ] && ! git diff "$base"...HEAD -- spec | grep -q '^+.*~~'; then
+            echo "::error::Evals apagados sem nenhum item marcado como removido (~~ID~~) na spec:"
+            echo "$deleted"
+            exit 1
+          fi

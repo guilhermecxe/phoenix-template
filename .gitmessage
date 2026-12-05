@@ -1,0 +1,11 @@
+
+# <tipo>(<modulo>): <resumo em uma linha>
+#   tipo: spec | impl | regen | chore
+#
+# IDs: <modulo>:B2, <modulo>:I1          (itens da spec afetados)
+# ADR: 0007                               (se houver)
+#
+# Conversa:
+# <2-4 linhas: o que foi pedido, o que foi decidido na revisão, alternativas descartadas>
+#
+# Ative com: git config commit.template .gitmessage

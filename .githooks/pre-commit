@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Roda os gates rápidos antes de cada commit.
+# Ative uma vez por clone: git config core.hooksPath .githooks
+# Para pular numa emergência: git commit --no-verify (o CI ainda vai rodar tudo).
+exec bash "$(git rev-parse --show-toplevel)/scripts/gates.sh" --fast
