@@ -1,15 +1,19 @@
 name: gates
 
+# Fluxo trunk-based: commits direto na main. O CI repete os mesmos gates do pre-commit,
+# cobrindo todos os commits do push (PHOENIX_BASE = estado da main antes do push).
 on:
-  pull_request:
   push:
     branches: [main]
+  pull_request:
 
 jobs:
   gates:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Ambiente do projeto: substitua pela instalação da sua stack (o /iniciar faz isso).
       # Exemplos:
@@ -22,35 +26,5 @@ jobs:
 
       - name: Gates
         run: bash scripts/gates.sh
-
-  fonte-da-verdade:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Resumo das alterações em spec/evals/decisões
-        run: |
-          base="origin/${{ github.base_ref }}"
-          changed=$(git diff --name-status "$base"...HEAD -- spec evals decisions || true)
-          {
-            echo "## Fonte da verdade"
-            if [ -z "$changed" ]; then
-              echo "Nenhuma alteração em spec/, evals/ ou decisions/."
-            else
-              echo "Este PR altera arquivos protegidos — revisão obrigatória (CODEOWNERS):"
-              echo '```'
-              echo "$changed"
-              echo '```'
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Evals apagados precisam de item removido na spec
-        run: |
-          base="origin/${{ github.base_ref }}"
-          deleted=$(git diff --name-only --diff-filter=D "$base"...HEAD -- evals || true)
-          if [ -n "$deleted" ] && ! git diff "$base"...HEAD -- spec | grep -q '^+.*~~'; then
-            echo "::error::Evals apagados sem nenhum item marcado como removido (~~ID~~) na spec:"
-            echo "$deleted"
-            exit 1
-          fi
+        env:
+          PHOENIX_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}

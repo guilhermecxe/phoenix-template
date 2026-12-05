@@ -34,5 +34,5 @@ Apresente ao usuário:
   uma, proponha um item novo de spec (sem editar a spec — isso entra via `/mudanca`);
 - se algum eval pareceu testar detalhe interno em vez de comportamento.
 
-Não faça merge. O usuário decide entre: aceitar a nova implementação, descartar a branch,
+Esta é a única branch do fluxo (o resto é trunk-based na `main`). Não faça merge. O usuário decide entre: aceitar a nova implementação, descartar a branch,
 ou rodar `/mudanca` com as lacunas encontradas e regenerar de novo.

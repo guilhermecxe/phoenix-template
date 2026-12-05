@@ -26,10 +26,13 @@ e registrado em ADRs.
 2. Clone e abra no Claude Code. Rode `/iniciar` (ou `/iniciar API em Go para ...`).
    Ele pergunta a stack, registra a decisão, cria os gates em `scripts/gates.d/`, ajusta o CI
    e ativa o pre-commit (`git config core.hooksPath .githooks`).
-3. Em `.github/CODEOWNERS`, troque `@OWNER` pelo seu usuário e proteja a `main` com
-   **Require review from Code Owners** e o check `gates`.
 
 Requisitos na máquina: `git`, `bash` e `python3` (usados pelos gates e hooks, só biblioteca padrão).
+
+## Fluxo de trabalho
+
+Trunk-based: commits pequenos direto na `main`. Cada commit passa pelo pre-commit e cada push pelo CI,
+com os mesmos gates. A única branch do processo é a do `/regenerar`, que é descartável.
 
 ## Uso no dia a dia (Claude Code)
 
@@ -50,10 +53,9 @@ Só depois da aprovação ele implementa.
 | `CLAUDE.md` | Regras carregadas em toda sessão |
 | Hook `PreToolUse` | Pede sua aprovação antes de qualquer edição em `spec/`, `evals/`, `decisions/`, `scripts/`, `.claude/`, `.github/`, `.githooks/`, `CLAUDE.md` |
 | Hook `Stop` | Não deixa o Claude encerrar com gates vermelhos (até 3 tentativas; depois libera e avisa) |
-| `scripts/gates.sh` | spec-coverage + testes do verificador + cada `scripts/gates.d/*.sh` da stack |
+| `scripts/gates.sh` | spec-coverage + eval apagado só com `~~ID~~` na spec + testes dos verificadores + cada `scripts/gates.d/*.sh` da stack |
 | `.githooks/pre-commit` | Mesmos gates (modo rápido) antes de cada commit |
-| CI | Mesmos gates + resumo de alterações na fonte da verdade + bloqueia eval apagado sem `~~ID~~` na spec |
-| CODEOWNERS | Revisão obrigatória sua em PRs que tocam a fonte da verdade |
+| CI | Mesmos gates, cobrindo todos os commits de cada push na `main` |
 
 ## Convenções
 
@@ -70,8 +72,8 @@ Só depois da aprovação ele implementa.
 ## Limitações conhecidas
 
 - O hook de Bash é heurístico; comandos muito indiretos podem passar sem pedir aprovação.
-  A barreira final é CI + CODEOWNERS.
+  A barreira final é o CI.
 - O comportamento de `"ask"` dos hooks em modo `bypassPermissions` não está documentado; nesse modo,
-  conte apenas com CI + CODEOWNERS.
+  conte com o pre-commit e o CI.
 - O arquivo `.phoenix/fase` (que pausa o hook Stop durante a revisão) pode ser escrito pela própria IA.
   É uma conveniência, não uma trava.

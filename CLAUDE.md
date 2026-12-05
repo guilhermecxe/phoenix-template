@@ -26,6 +26,10 @@ regras de arquitetura que devam ser garantidas, em `spec/arquitetura.md` com eva
 ## Projeto novo
 Se `scripts/gates.d/` não tiver nenhum `*.sh`, o projeto ainda não foi configurado: rode `/iniciar`.
 
+## Fluxo de trabalho
+Trunk-based: commits direto na `main`, pequenos e sempre com gates verdes (pre-commit e CI garantem).
+A única exceção é o `/regenerar`, que trabalha numa branch descartável.
+
 ## Commits
 Separe: um commit `spec:` (spec + evals + ADR) e um commit `impl:` (implementação). Use o modelo em
 `.gitmessage` (IDs afetados, ADR, resumo da conversa que originou a mudança).

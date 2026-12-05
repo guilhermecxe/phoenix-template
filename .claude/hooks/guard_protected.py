@@ -5,7 +5,7 @@ Arquivos protegidos (spec, evals, decisões e as próprias regras do processo)
 só mudam com o "sim" do usuário no prompt de permissão. A implementação e os unit tests
 ficam livres — são descartáveis.
 
-Limitação: a checagem de Bash é heurística. A barreira final é o CI + CODEOWNERS.
+Limitação: a checagem de Bash é heurística. A barreira final é o pre-commit + CI.
 """
 
 from __future__ import annotations

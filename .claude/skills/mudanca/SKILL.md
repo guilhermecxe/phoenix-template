@@ -57,10 +57,11 @@ Após a aprovação:
 4. Atualize `## Implementação` e `## Interface pública` da spec se mudaram (pede aprovação — é esperado).
 
 ## Fase F — Commit com proveniência
-Dois commits, usando o formato de `.gitmessage`:
+Na `main` (fluxo trunk-based), dois commits, usando o formato de `.gitmessage`:
 1. `spec(<modulo>): <resumo>` — spec + evals + ADR.
 2. `impl(<modulo>): <resumo>` — implementação.
 
 No corpo: IDs afetados, ADR, e 2–4 linhas resumindo a conversa que originou a mudança
 (o que o usuário pediu, o que foi decidido na revisão). Para refatoração, apenas o commit `impl`.
+Cada commit precisa passar no pre-commit (gates rápidos); nunca use `--no-verify`.
 Não faça push sem o usuário pedir.

@@ -43,6 +43,5 @@ Crie um módulo mínimo de exemplo **só se o usuário quiser**; caso contrário
 
 ## 5. Fechar
 - Apresente o que foi configurado, em poucas linhas.
-- Lembre o usuário de trocar `@OWNER` em `.github/CODEOWNERS` e de proteger a branch `main`.
 - Commit: `chore: inicia projeto (<stack>)`, com as ADRs no corpo.
 - Sugira o próximo passo: `/mudanca <primeira funcionalidade>`.
