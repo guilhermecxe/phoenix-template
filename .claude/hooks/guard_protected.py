@@ -5,29 +5,19 @@ Arquivos protegidos (spec, evals, decisões e as próprias regras do processo)
 só mudam com o "sim" do usuário no prompt de permissão. A implementação e os unit tests
 ficam livres — são descartáveis.
 
+Funciona nos dois modos (completo e overlay); os caminhos protegidos vêm de phoenix_paths.py.
 Limitação: a checagem de Bash é heurística. A barreira final é o pre-commit + CI.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
-PROTECTED = (
-    "spec/",
-    "evals/",
-    "decisions/",
-    "scripts/",
-    ".github/",
-    ".githooks/",
-    ".claude/hooks/",
-    ".claude/settings.json",
-    ".claude/skills/",
-    "CLAUDE.md",
-)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from phoenix_paths import resolve  # noqa: E402
 
 # Comandos de shell que escrevem, movem ou apagam arquivos.
 WRITE_OPS = re.compile(
@@ -49,21 +39,21 @@ def relative(path_str: str, root: Path) -> str | None:
         return None
 
 
-def is_protected(rel: str) -> bool:
-    return any(rel == p.rstrip("/") or rel.startswith(p) for p in PROTECTED)
+def is_protected(rel: str, protected: tuple[str, ...]) -> bool:
+    return any(rel == p.rstrip("/") or rel.startswith(p) for p in protected)
 
 
-def bash_hits(command: str, root: Path) -> list[str]:
+def bash_hits(command: str, root: Path, protected: tuple[str, ...]) -> list[str]:
     """Arquivos/pastas protegidos que o comando parece alterar."""
     hits: set[str] = set()
     for m in REDIRECT.finditer(command):
         target = m.group(1) or m.group(2)
         rel = relative(target.strip("'\""), root)
-        if rel and is_protected(rel):
+        if rel and is_protected(rel, protected):
             hits.add(rel)
     for segment in SEGMENT_SPLIT.split(command):
         if WRITE_OPS.search(segment):
-            hits.update(p for p in PROTECTED if p.rstrip("/") in segment)
+            hits.update(p for p in protected if p.rstrip("/") in segment)
     return sorted(hits)
 
 
@@ -87,7 +77,8 @@ def main() -> int:
         data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
     except json.JSONDecodeError:
         return 0
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
+    paths = resolve(data)
+    root, protected = paths.project_root, paths.protected
     tool = data.get("tool_name", "")
     tool_input = data.get("tool_input") or {}
 
@@ -96,7 +87,7 @@ def main() -> int:
         if not target:
             return 0
         rel = relative(target, root)
-        if rel and is_protected(rel):
+        if rel and is_protected(rel, protected):
             ask(
                 f"[phoenix] {rel} é fonte da verdade (spec/evals/decisões/regras). "
                 "Aprove só se esta alteração fizer parte de uma mudança que você revisou."
@@ -104,7 +95,7 @@ def main() -> int:
         return 0
 
     if tool == "Bash":
-        hits = bash_hits(tool_input.get("command", ""), root)
+        hits = bash_hits(tool_input.get("command", ""), root, protected)
         if hits:
             ask(
                 f"[phoenix] Comando pode alterar arquivos protegidos ({', '.join(hits)}). "

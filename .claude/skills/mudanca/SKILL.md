@@ -10,6 +10,13 @@ Pedido do usuário: $ARGUMENTS
 
 Siga as fases **em ordem**. Não pule a revisão da Fase D.
 
+## Onde estão os arquivos
+- Se existir `.phoenix/overlay` na raiz do projeto: **modo overlay**. A raiz Phoenix `<P>` é `.phoenix/`
+  (repositório privado do usuário) e valem também as regras de `.phoenix/CLAUDE.overlay.md`.
+- Caso contrário: **modo completo**. `<P>` é a raiz do projeto.
+
+Os caminhos `spec/`, `evals/`, `decisions/`, `scripts/` e `.phoenix-state/` abaixo são relativos a `<P>`.
+
 ## Fase A — Triagem
 Leia `spec/` dos módulos envolvidos e as ADRs citadas. Classifique e diga ao usuário em uma linha:
 
@@ -36,7 +43,7 @@ Se substitui uma ADR existente, **não edite o conteúdo dela**: só a linha de 
    ferramenta para isso. Comportamento de LLM → casos golden que verificam efeitos, não texto exato.
 3. Rode `python3 scripts/check_spec_coverage.py` (precisa estar verde) e os evals novos:
    eles **devem falhar**, pelo motivo certo. Eval novo que já passa não testa a mudança — reescreva.
-4. Escreva `aguardando-revisao` em `.phoenix/fase`.
+4. Escreva `aguardando-revisao` em `.phoenix-state/fase`.
 
 ## Fase D — Revisão do usuário (PARE AQUI)
 Apresente de forma curta:
@@ -50,14 +57,15 @@ Se ele pedir ajustes, volte à Fase C.
 
 ## Fase E — Implementação
 Após a aprovação:
-1. Apague `.phoenix/fase`. Mude a ADR para `Status: aceita`.
+1. Apague `.phoenix-state/fase`. Mude a ADR para `Status: aceita`.
 2. Implemente (e escreva unit tests à vontade), respeitando as ADRs e `spec/arquitetura.md` se existir.
+   No overlay, a implementação e os testes de unidade seguem as convenções da equipe.
 3. Rode `bash scripts/gates.sh` e repita até ficar verde.
    - **Proibido** editar `spec/` ou `evals/` nesta fase. Se um eval parecer errado, pare e pergunte.
 4. Atualize `## Implementação` e `## Interface pública` da spec se mudaram (pede aprovação — é esperado).
 
 ## Fase F — Commit com proveniência
-Na `main` (fluxo trunk-based), dois commits, usando o formato de `.gitmessage`:
+Modo completo: na `main` (fluxo trunk-based), dois commits, usando o formato de `.gitmessage`:
 1. `spec(<modulo>): <resumo>` — spec + evals + ADR.
 2. `impl(<modulo>): <resumo>` — implementação.
 
@@ -65,3 +73,8 @@ No corpo: IDs afetados, ADR, e 2–4 linhas resumindo a conversa que originou a 
 (o que o usuário pediu, o que foi decidido na revisão). Para refatoração, apenas o commit `impl`.
 Cada commit precisa passar no pre-commit (gates rápidos); nunca use `--no-verify`.
 Não faça push sem o usuário pedir.
+
+**Modo overlay:** são dois repositórios. Faça os commits só quando o usuário pedir:
+1. implementação no repositório da equipe, **com as convenções da equipe** (sem citar spec, IDs ou evals);
+2. spec + evals + ADR em `.phoenix/` (`git -C .phoenix commit`), no formato de `.phoenix/.gitmessage`,
+   com a linha `Projeto: <branch>@<sha curto do commit da equipe>`.

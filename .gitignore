@@ -1,4 +1,5 @@
 # Estado local do processo Phoenix
+.phoenix-state/
 .phoenix/
 .claude/settings.local.json
 

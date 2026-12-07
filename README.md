@@ -12,7 +12,7 @@ a qualquer momento. Quem garante que nada se perde não é a memória da IA, e s
 spec/          O QUÊ  — o que cada módulo promete, com IDs (B1 comportamento, I1 invariante, Q1 qualidade)
 evals/         PROVA  — evals/<modulo>/, em qualquer linguagem, cada um declarando "covers: B1"
 decisions/     PORQUÊ — ADRs imutáveis (inclusive a escolha de stack e de arquitetura)
-scripts/       gates.sh, gates.d/ (gates da stack) e check_spec_coverage.py
+scripts/       gates.sh, gates.d/ (gates da stack), verificadores e acoplar.py (modo overlay)
 .claude/       skills (/iniciar, /mudanca, /extrair-spec, /regenerar) e hooks
 .githooks/     pre-commit que roda os gates
 ```
@@ -29,7 +29,37 @@ e registrado em ADRs.
 
 Requisitos na máquina: `git`, `bash` e `python3` (usados pelos gates e hooks, só biblioteca padrão).
 
-## Fluxo de trabalho
+## Modo overlay: Phoenix só para você, num projeto de equipe
+
+Para usar o processo num projeto cuja equipe não o adota, sem que nada apareça para ela.
+
+1. No GitHub: **Use this template** → repositório **privado**, ex.: `phoenix-<projeto>`.
+2. Na raiz do projeto da equipe, clone-o em `.phoenix/` e rode o instalador **logo em seguida**
+   (antes disso, um `git add -A` no projeto tentaria versionar a pasta):
+   ```bash
+   git clone <url-do-repo-privado> .phoenix && python3 .phoenix/scripts/acoplar.py
+   ```
+3. Commit o marcador criado: `git -C .phoenix add overlay && git -C .phoenix commit -m "chore: modo overlay"`.
+4. No Claude Code, na pasta do projeto: `/iniciar` (configura os gates para a stack da equipe) e depois
+   `/extrair-spec <modulo>` para cada módulo que você quer proteger.
+
+O que o instalador faz, tudo fora do git da equipe: acrescenta `.phoenix/` e os arquivos locais ao
+`.git/info/exclude`, cria um `CLAUDE.local.md` que importa `.phoenix/CLAUDE.overlay.md`, adiciona os hooks
+ao `.claude/settings.local.json`, copia as skills para `.claude/skills/` e, se o projeto não tiver hooks de
+git próprios, instala um pre-commit local. Ele preserva o que você já tinha nesses arquivos e
+`python3 .phoenix/scripts/acoplar.py --remover` desfaz exatamente o que instalou.
+
+| | Modo completo | Modo overlay |
+|---|---|---|
+| Spec, evals, ADRs | no repo do projeto | no seu repo privado `.phoenix/` |
+| Código, commits, branches | fluxo deste template | **convenções da equipe** |
+| Gates | pre-commit + CI | pre-commit local + hook Stop; o CI do repo privado roda só os gates fixos |
+| Depois de um `git pull` | — | gate vermelho = alguém mudou um comportamento que você especificou |
+
+Para atualizar as skills e hooks depois de atualizar o `.phoenix/` (`git -C .phoenix pull`), rode o
+instalador de novo.
+
+## Fluxo de trabalho (modo completo)
 
 Trunk-based: commits pequenos direto na `main`. Cada commit passa pelo pre-commit e cada push pelo CI,
 com os mesmos gates. A única branch do processo é a do `/regenerar`, que é descartável.
@@ -75,5 +105,5 @@ Só depois da aprovação ele implementa.
   A barreira final é o CI.
 - O comportamento de `"ask"` dos hooks em modo `bypassPermissions` não está documentado; nesse modo,
   conte com o pre-commit e o CI.
-- O arquivo `.phoenix/fase` (que pausa o hook Stop durante a revisão) pode ser escrito pela própria IA.
+- O arquivo `.phoenix-state/fase` (que pausa o hook Stop durante a revisão) pode ser escrito pela própria IA.
   É uma conveniência, não uma trava.
