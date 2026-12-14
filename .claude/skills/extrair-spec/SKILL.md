@@ -45,5 +45,5 @@ Apresente a lista e espere a resposta do usuário sobre os duvidosos.
 ## 4. Verificar e parar
 - `bash scripts/gates.sh` verde.
 - Escreva `aguardando-revisao` em `.phoenix-state/fase`.
-- Apresente: itens da spec, evals criados, itens marcados `sem-eval` e por quê.
+- Apresente: itens da spec, evals criados, itens marcados `<!-- manual -->` (com seus roteiros) e por quê.
 - Peça aprovação. Após aprovar: apague `.phoenix-state/fase` e faça um commit `spec(<modulo>): extrai spec` (no overlay: `git -C .phoenix commit`).

@@ -37,6 +37,8 @@ Convenções:
 - IDs: B = comportamento, I = invariante, Q = qualidade (crie outras letras se quiser, ex.: A = arquitetura).
   Nunca reutilize um ID.
 - Cada item precisa de pelo menos um eval em evals/<modulo>/ com "covers: B1" ou covers("B1").
-- Item que não dá para automatizar: "<!- - sem-eval: motivo - ->" na linha (vira aviso, não erro).
+- Item que só uma pessoa consegue verificar: "<!- - manual - ->" na linha, com o roteiro em
+  evals/<modulo>/manual/<ID>.md (modelo: evals/_roteiro-manual.md). Antes, tente reescrever o item
+  para que um eval automático consiga verificá-lo.
 - Escreva o QUÊ, não o COMO. Nada de nomes de classes, bibliotecas ou frameworks aqui.
 -->

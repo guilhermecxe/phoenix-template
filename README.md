@@ -90,7 +90,9 @@ Só depois da aprovação ele implementa.
 ## Convenções
 
 - **Spec**: itens `- B1: ...`. Nunca reutilize ID. Item removido vai para `## Removidos` como `- ~~B3~~ motivo`.
-  Item que não dá para automatizar: `<!-- sem-eval: motivo -->` na linha (vira aviso).
+  Item que só uma pessoa consegue verificar: `<!-- manual -->` na linha e um roteiro em
+  `evals/<modulo>/manual/<ID>.md`, com passos e resultado esperado (modelo: `evals/_roteiro-manual.md`).
+  Os gates exigem o roteiro; executá-lo é com você.
 - **Evals**: `evals/<modulo>/`, qualquer linguagem. Declare o que cobre com um comentário/chave
   `covers: B1, I2` (ou `cobre: [B1]` em YAML) ou uma anotação/helper `covers("B1")`.
   Outro módulo: `pagamento:B1`. Evals lentos/caros (ex.: LLM) devem ser pulados quando `PHOENIX_FAST=1`.

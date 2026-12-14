@@ -22,6 +22,7 @@ regras de arquitetura que devam ser garantidas, em `spec/arquitetura.md` com eva
    **pare e pergunte**. Esses arquivos (e as regras em `.claude/`, `scripts/`, `.github/`, `.githooks/`)
    pedem aprovação do usuário a cada edição.
 4. Todo eval declara o que cobre: `covers: B1, I2` (comentário/chave) ou `covers("B1")` (anotação/helper).
+   Item que só uma pessoa consegue verificar leva `<!-- manual -->` e um roteiro em `evals/<modulo>/manual/<ID>.md`.
 5. Evals testam o comportamento observável na fronteira do módulo, nunca detalhes internos.
 6. A tarefa só termina com `bash scripts/gates.sh` verde (o hook Stop verifica).
 7. Se você protege algo num unit test que não aceitaria perder, isso é requisito escondido:

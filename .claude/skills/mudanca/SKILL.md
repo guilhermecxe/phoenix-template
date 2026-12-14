@@ -41,6 +41,9 @@ Se substitui uma ADR existente, **não edite o conteúdo dela**: só a linha de 
 2. Escreva os evals em `evals/<modulo>/`, declarando `covers: ...` ou `covers(...)`, testando pela
    interface pública do módulo. Para invariantes, prefira testes de propriedade se a linguagem tiver
    ferramenta para isso. Comportamento de LLM → casos golden que verificam efeitos, não texto exato.
+   Se um item só puder ser verificado por uma pessoa, primeiro tente reescrevê-lo até ficar testável.
+   Se não der, marque-o com `<!-- manual -->` e escreva o roteiro em `evals/<modulo>/manual/<ID>.md`
+   a partir de `evals/_roteiro-manual.md` (passos reprodutíveis e resultado esperado observável).
 3. Rode `python3 scripts/check_spec_coverage.py` (precisa estar verde) e os evals novos:
    eles **devem falhar**, pelo motivo certo. Eval novo que já passa não testa a mudança — reescreva.
 4. Escreva `aguardando-revisao` em `.phoenix-state/fase`.
@@ -50,6 +53,7 @@ Apresente de forma curta:
 - classificação e resumo da intenção;
 - diff da spec (IDs novos/alterados/removidos);
 - lista dos evals novos e por que falham hoje;
+- roteiros manuais novos ou alterados, se houver;
 - ADR proposta, se houver.
 
 Termine a resposta pedindo aprovação. Não implemente nada até o usuário aprovar.

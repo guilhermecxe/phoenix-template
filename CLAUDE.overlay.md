@@ -19,7 +19,8 @@ Phoenix em `.phoenix/` — um repositório git privado e separado, invisível pa
 4. Antes de mexer em um módulo, leia `.phoenix/spec/<modulo>.md` e as ADRs que ela cita.
 5. Mudanças seguem `/mudanca`. Nunca altere `.phoenix/spec/`, `.phoenix/evals/` ou `.phoenix/decisions/`
    para fazer algo passar; se um eval parecer errado, **pare e pergunte**. Essas edições pedem aprovação.
-6. Todo eval declara o que cobre: `covers: B1, I2` ou `covers("B1")`.
+6. Todo eval declara o que cobre: `covers: B1, I2` ou `covers("B1")`. Item que só uma pessoa consegue
+   verificar leva `<!-- manual -->` e um roteiro em `.phoenix/evals/<modulo>/manual/<ID>.md`.
 7. Evals testam comportamento observável pela interface pública do módulo; ficam em `.phoenix/evals/<modulo>/`
    e rodam com as ferramentas de teste do projeto, sem mudar a configuração da equipe.
 8. A tarefa só termina com `bash .phoenix/scripts/gates.sh` verde (o hook Stop verifica).
