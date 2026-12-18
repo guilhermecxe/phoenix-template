@@ -9,8 +9,18 @@ disable-model-invocation: true
 
 Módulo: $ARGUMENTS
 
+## Onde estão os arquivos
+- Se existir `.phoenix/overlay` na raiz do projeto: **modo overlay**. A raiz Phoenix `<P>` é `.phoenix/`
+  (repositório privado do usuário) e valem também as regras de `.phoenix/CLAUDE.overlay.md`.
+- Caso contrário: **modo completo**. `<P>` é a raiz do projeto.
+
+Os caminhos `spec/`, `evals/`, `decisions/`, `scripts/` e `.phoenix-state/` abaixo são relativos a `<P>`.
+
+No modo overlay, a branch abaixo fica no repositório da equipe, mas é **só local**: nunca faça push
+dela nem abra PR. A spec continua em `.phoenix/`.
+
 ## 1. Preparar
-- Exija working tree limpa (`git status`). Se não estiver, pare e avise.
+- Exija working tree limpa (`git status`, e no overlay também `git -C .phoenix status`). Se não estiver, pare e avise.
 - Crie a branch `regen/<modulo>-<AAAAMMDD>`.
 - Leia `spec/<modulo>.md`. As seções `## Implementação` (o que apagar) e `## Interface pública`
   (o que preservar) precisam estar preenchidas; se não estiverem, pare e peça ao usuário.
