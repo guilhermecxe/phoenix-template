@@ -53,22 +53,9 @@ e as variáveis disponíveis (`PHOENIX_EVALS`, `PHOENIX_FAST`…).
 O mínimo obrigatório é um gate que execute os evals: se existir spec e `gates.d/` estiver vazio,
 `gates.sh` falha.
 
-## `acoplar.py` — só para o modo overlay
-
-Instala o repositório Phoenix privado (`.phoenix/`) como camada pessoal de um projeto de equipe:
-exclusões locais do git, `CLAUDE.local.md`, hooks em `.claude/settings.local.json`, cópias das skills e,
-quando possível, um pre-commit local. Nada disso aparece no git da equipe.
-
-```bash
-git clone <seu-repo-phoenix> .phoenix && python3 .phoenix/scripts/acoplar.py
-python3 .phoenix/scripts/acoplar.py --remover   # desfaz exatamente o que instalou
-```
-
-Rodar de novo atualiza a instalação (por exemplo, depois de `git -C .phoenix pull`).
-
 ## `tests/`
 
-Testes de `check_spec_coverage.py`, `check_removed_evals.py` e `acoplar.py`, rodados pela etapa
+Testes de `check_spec_coverage.py` e `check_removed_evals.py`, rodados pela etapa
 `phoenix-tools`. Se uma mudança num verificador quebrar a lógica dele, os próprios gates acusam.
 
 ```bash

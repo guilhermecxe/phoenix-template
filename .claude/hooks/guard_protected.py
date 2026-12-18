@@ -5,7 +5,7 @@ Arquivos protegidos (spec, evals, decisões e as próprias regras do processo)
 só mudam com o "sim" do usuário no prompt de permissão. A implementação e os unit tests
 ficam livres — são descartáveis.
 
-Funciona nos dois modos (completo e overlay); os caminhos protegidos vêm de phoenix_paths.py.
+Os caminhos protegidos vêm de phoenix_paths.py.
 Limitação: a checagem de Bash é heurística. A barreira final é o pre-commit + CI.
 """
 

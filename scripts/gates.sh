@@ -13,14 +13,8 @@
 # Gates do projeto (dependem da linguagem/stack): cada scripts/gates.d/*.sh, em ordem alfabética.
 #   Configure com a skill /iniciar ou veja scripts/gates.d/README.md.
 #
-# Modos:
-#   completo   spec/evals/decisões na raiz do próprio projeto (PHOENIX_PROJECT = PHOENIX_ROOT)
-#   overlay    existe o arquivo "overlay" na raiz Phoenix: ela é a pasta .phoenix/ dentro de um
-#              projeto de equipe (PHOENIX_PROJECT = pasta-mãe). Sem o projeto em volta (ex.: CI do
-#              repositório privado), só os gates fixos rodam.
-#
-# Variáveis exportadas para os gates do projeto (que rodam com cwd = PHOENIX_PROJECT):
-#   PHOENIX_ROOT, PHOENIX_PROJECT, PHOENIX_EVALS (caminhos absolutos), PHOENIX_MODE, PHOENIX_FAST
+# Variáveis exportadas para os gates do projeto (que rodam com cwd = raiz do projeto):
+#   PHOENIX_ROOT, PHOENIX_EVALS (caminhos absolutos), PHOENIX_FAST
 
 set -u
 cd "$(dirname "$0")/.."
@@ -32,17 +26,6 @@ export PHOENIX_FAST=0
 
 export PHOENIX_ROOT="$PWD"
 export PHOENIX_EVALS="$PHOENIX_ROOT/evals"
-export PHOENIX_MODE=completo
-export PHOENIX_PROJECT="$PHOENIX_ROOT"
-RUN_PROJECT_GATES=1
-if [ -f "$PHOENIX_ROOT/overlay" ]; then
-  PHOENIX_MODE=overlay
-  PHOENIX_PROJECT="$(cd "$PHOENIX_ROOT/.." && pwd)"
-  if ! git -C "$PHOENIX_PROJECT" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
-     || [ "$(git -C "$PHOENIX_PROJECT" rev-parse --show-toplevel 2>/dev/null)" = "$(git -C "$PHOENIX_ROOT" rev-parse --show-toplevel 2>/dev/null)" ]; then
-    RUN_PROJECT_GATES=0
-  fi
-fi
 
 PY=python3
 command -v python3 >/dev/null 2>&1 || PY=python
@@ -65,11 +48,7 @@ shopt -s nullglob
 project_gates=(scripts/gates.d/*.sh)
 shopt -u nullglob
 
-if [ $RUN_PROJECT_GATES -eq 0 ]; then
-  echo "── gates do projeto"
-  echo "aviso: modo overlay sem o projeto em volta (ex.: CI do repositório privado); só os gates fixos rodaram."
-  project_gates=()
-elif [ ${#project_gates[@]} -eq 0 ]; then
+if [ ${#project_gates[@]} -eq 0 ]; then
   modules=$(find spec -maxdepth 1 -name '*.md' ! -name '_*' 2>/dev/null | wc -l)
   echo "── gates do projeto"
   if [ "$modules" -gt 0 ]; then
@@ -81,7 +60,7 @@ elif [ ${#project_gates[@]} -eq 0 ]; then
 fi
 
 for gate in ${project_gates[@]+"${project_gates[@]}"}; do
-  step "$(basename "$gate" .sh)" bash -c 'cd "$PHOENIX_PROJECT" && bash "$1"' _ "$PHOENIX_ROOT/$gate"
+  step "$(basename "$gate" .sh)" bash "$gate"
 done
 
 echo
@@ -89,4 +68,4 @@ if [ ${#FAILED[@]} -gt 0 ]; then
   echo "GATES FALHARAM: ${FAILED[*]}"
   exit 1
 fi
-echo "GATES OK ($PHOENIX_MODE)"
+echo "GATES OK"

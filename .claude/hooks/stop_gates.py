@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hook Stop: não deixa o Claude encerrar a tarefa com gates vermelhos.
 
-- Só roda se houver alterações não commitadas (no overlay: no repo da equipe ou no .phoenix/).
+- Só roda se houver alterações não commitadas no repositório.
 - Pula quando .phoenix-state/fase contém "aguardando-revisao" (evals novos devem
   estar vermelhos enquanto você revisa a spec — Fase D do /mudanca).
 - Depois de 3 bloqueios seguidos na mesma sessão, libera e avisa, para não
@@ -21,7 +21,7 @@ from phoenix_paths import STATE_DIR, resolve  # noqa: E402
 
 MAX_BLOCKS = 3
 TAIL_LINES = 60
-IGNORED = (f"{STATE_DIR}/", ".phoenix/")  # estado local; ".phoenix/" cobre o overlay e o estado antigo
+IGNORED = (f"{STATE_DIR}/", ".phoenix/")  # estado local (".phoenix/" é o nome antigo da pasta de estado)
 
 
 def changed_files(repo: Path) -> list[str]:

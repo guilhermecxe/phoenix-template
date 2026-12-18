@@ -1,9 +1,5 @@
 # Regras do projeto (Phoenix / software regenerável)
 
-> **Modo overlay:** se existir um arquivo `overlay` ao lado deste `CLAUDE.md`, este repositório é uma
-> camada pessoal dentro de um projeto de equipe. Nesse caso valem as regras de `CLAUDE.overlay.md`,
-> não as deste arquivo.
-
 Este projeto separa o que **sobrevive** do que é **descartável**:
 
 | Durável (fonte da verdade) | Descartável (regenerável) |
