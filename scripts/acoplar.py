@@ -149,7 +149,7 @@ class Acoplador:
             except json.JSONDecodeError as exc:
                 raise AcoplarError(f"{path} não é JSON válido ({exc}); corrija antes de acoplar.") from exc
         hooks = data.get("hooks", {})
-        for event in ("PreToolUse", "Stop"):
+        for event in ("PreToolUse", "PostToolUse", "PostToolUseFailure", "Stop"):
             entries = [e for e in hooks.get(event, []) if not is_our_hook(e, self.name)]
             if entries:
                 hooks[event] = entries
@@ -160,6 +160,11 @@ class Acoplador:
                 "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
                 "hooks": [{"type": "command", "command": hook_command(self.name, "guard_protected.py")}],
             })
+            track = {"type": "command", "command": hook_command(self.name, "track_changes.py")}
+            hooks.setdefault("PreToolUse", []).append({"matcher": "Bash", "hooks": [track]})
+            hooks.setdefault("PostToolUse", []).append({"matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+                                                        "hooks": [track]})
+            hooks.setdefault("PostToolUseFailure", []).append({"matcher": "Bash", "hooks": [track]})
             hooks.setdefault("Stop", []).append({
                 "hooks": [{"type": "command", "command": hook_command(self.name, "stop_gates.py"), "timeout": 600}],
             })

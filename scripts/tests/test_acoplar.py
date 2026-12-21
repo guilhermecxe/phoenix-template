@@ -72,6 +72,9 @@ class TestInstalacao(Base):
         hooks = json.loads(self.read(".claude/settings.local.json"))["hooks"]
         self.assertIn(".phoenix/.claude/hooks/guard_protected.py", hooks["PreToolUse"][0]["hooks"][0]["command"])
         self.assertIn(".phoenix/.claude/hooks/stop_gates.py", hooks["Stop"][0]["hooks"][0]["command"])
+        for event in ("PostToolUse", "PostToolUseFailure"):
+            self.assertIn(".phoenix/.claude/hooks/track_changes.py", hooks[event][0]["hooks"][0]["command"])
+        self.assertIn("track_changes.py", hooks["PreToolUse"][1]["hooks"][0]["command"])
         for skill in ("iniciar", "mudanca", "extrair-spec", "regenerar"):
             self.assertTrue((self.team / f".claude/skills/{skill}/SKILL.md").exists(), skill)
         self.assertIn("phoenix-overlay", self.read(".git/hooks/pre-commit"))

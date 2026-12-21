@@ -82,7 +82,8 @@ Só depois da aprovação ele implementa.
 |---|---|
 | `CLAUDE.md` | Regras carregadas em toda sessão |
 | Hook `PreToolUse` | Pede sua aprovação antes de qualquer edição em `spec/`, `evals/`, `decisions/`, `scripts/`, `.claude/`, `.github/`, `.githooks/`, `CLAUDE.md` |
-| Hook `Stop` | Não deixa o Claude encerrar com gates vermelhos (até 3 tentativas; depois libera e avisa) |
+| Hook `Stop` | Não deixa o Claude encerrar com gates vermelhos (até 3 tentativas; depois libera e avisa). Só vale para sessões que **alteraram arquivos**: uma sessão que só conversou ou leu termina normalmente, mesmo com mudanças pendentes de outra sessão |
+| Hooks `PostToolUse` / `PreToolUse` (Bash) | `track_changes.py` marca a sessão quando ela edita um arquivo do projeto ou roda um comando que muda o repositório |
 | `scripts/gates.sh` | spec-coverage + eval apagado só com `~~ID~~` na spec + testes dos verificadores + cada `scripts/gates.d/*.sh` da stack |
 | `.githooks/pre-commit` | Mesmos gates (modo rápido) antes de cada commit |
 | CI | Mesmos gates, cobrindo todos os commits de cada push na `main` |

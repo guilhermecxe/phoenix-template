@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Hook Stop: não deixa o Claude encerrar a tarefa com gates vermelhos.
 
-- Só roda se houver alterações não commitadas (no overlay: no repo da equipe ou no .phoenix/).
+- Só roda para sessões que alteraram arquivos (marcadas por track_changes.py) e se ainda houver
+  alterações não commitadas (no overlay: no repo da equipe ou no .phoenix/). Uma sessão que só conversou
+  ou leu termina normalmente, mesmo que outra sessão tenha deixado mudanças pendentes.
 - Pula quando .phoenix-state/fase contém "aguardando-revisao" (evals novos devem
   estar vermelhos enquanto você revisa a spec — Fase D do /mudanca).
 - Depois de 3 bloqueios seguidos na mesma sessão, libera e avisa, para não
@@ -49,14 +51,19 @@ def main() -> int:
     session = data.get("session_id", "default")
     state_dir = paths.state_dir
     counter = state_dir / f"stop-blocks-{session}"
+    marker = state_dir / f"changed-{session}"
 
     fase = state_dir / "fase"
     if fase.exists() and fase.read_text(encoding="utf-8").strip() == "aguardando-revisao":
         return 0
 
+    if not marker.exists():
+        return 0  # esta sessão não alterou nada: não é responsável pelo estado do repositório
+
     repos = {paths.phoenix_root, paths.project_root}
     if not any(changed_files(repo) for repo in repos):
         counter.unlink(missing_ok=True)
+        marker.unlink(missing_ok=True)
         return 0
 
     result = subprocess.run(
@@ -66,6 +73,7 @@ def main() -> int:
     )
     if result.returncode == 0:
         counter.unlink(missing_ok=True)
+        marker.unlink(missing_ok=True)
         return 0
 
     blocks = int(counter.read_text()) if counter.exists() else 0
@@ -75,6 +83,7 @@ def main() -> int:
 
     if blocks >= MAX_BLOCKS:
         counter.unlink(missing_ok=True)
+        marker.unlink(missing_ok=True)
         print(json.dumps({
             "systemMessage": f"[phoenix] Gates ainda vermelhos após {MAX_BLOCKS} tentativas. "
                              f"Liberando para você decidir. Rode {paths.prefix}scripts/gates.sh para ver os detalhes.",
