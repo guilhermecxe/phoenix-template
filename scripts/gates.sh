@@ -46,7 +46,9 @@ if [ -f "$PHOENIX_ROOT/overlay" ]; then
 fi
 
 PY=python3
-command -v python3 >/dev/null 2>&1 || PY=python
+# No Windows, "python3" pode ser só o atalho da Microsoft Store: existe no PATH, mas não executa Python.
+# Por isso testa se ele roda, e não só se existe.
+"$PY" -c "" </dev/null >/dev/null 2>&1 || PY=python
 
 FAILED=()
 

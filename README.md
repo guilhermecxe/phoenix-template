@@ -28,6 +28,10 @@ e registrado em ADRs.
    e ativa o pre-commit (`git config core.hooksPath .githooks`).
 
 Requisitos na máquina: `git`, `bash` e `python3` (usados pelos gates e hooks, só biblioteca padrão).
+Confira com `python3 -c ""`: precisa terminar sem erro. No Windows, o `python3` pode ser só o atalho da
+Microsoft Store, que existe no PATH mas não executa Python. O `gates.sh` cai para `python` nesse caso,
+mas os hooks do Claude Code chamam `python3` diretamente; se o teste falhar, instale o Python e desative
+os "Aliases de execução de aplicativo" do `python3.exe` nas configurações do Windows.
 No Windows, o `bash` é o do **Git for Windows**: o hook Stop o localiza a partir do `git.exe` (nunca usa o
 `bash.exe` do WSL, em `System32`). Para usar outro, defina `PHOENIX_BASH` com o caminho completo. O
 `.gitattributes` mantém os `.sh` com final de linha LF mesmo com `core.autocrlf=true`; num clone antigo,
