@@ -28,6 +28,10 @@ e registrado em ADRs.
    e ativa o pre-commit (`git config core.hooksPath .githooks`).
 
 Requisitos na máquina: `git`, `bash` e `python3` (usados pelos gates e hooks, só biblioteca padrão).
+No Windows, o `bash` é o do **Git for Windows**: o hook Stop o localiza a partir do `git.exe` (nunca usa o
+`bash.exe` do WSL, em `System32`). Para usar outro, defina `PHOENIX_BASH` com o caminho completo. O
+`.gitattributes` mantém os `.sh` com final de linha LF mesmo com `core.autocrlf=true`; num clone antigo,
+rode `git add --renormalize . && git commit` uma vez.
 
 ## Fluxo de trabalho
 

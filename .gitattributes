@@ -1,0 +1,4 @@
+# Scripts de shell rodam no bash (Git for Windows, Linux, macOS) e quebram com CRLF.
+# Mesmo com core.autocrlf=true no Windows, estes arquivos saem do checkout com LF.
+*.sh            text eol=lf
+.githooks/*     text eol=lf
