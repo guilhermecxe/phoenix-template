@@ -27,4 +27,5 @@ jobs:
       - name: Gates
         run: bash scripts/gates.sh
         env:
+          PHOENIX_TOOLS: "1"   # no CI, os testes das ferramentas rodam sempre
           PHOENIX_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}

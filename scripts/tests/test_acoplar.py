@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-TEMPLATE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _skeleton import copy_phoenix  # noqa: E402
 
 
 def git(cwd, *args):
@@ -27,7 +28,7 @@ class Base(unittest.TestCase):
         self.write("CLAUDE.md", "# Regras da equipe\n")
         self.commit()
         self.phoenix = self.team / ".phoenix"
-        shutil.copytree(TEMPLATE, self.phoenix, ignore=shutil.ignore_patterns(".git", "__pycache__", ".phoenix-state"))
+        copy_phoenix(self.phoenix)  # só os arquivos do processo, nunca o código do projeto
         git(self.phoenix, "init", "-q", "-b", "main")
 
     def tearDown(self):

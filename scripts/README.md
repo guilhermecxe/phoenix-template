@@ -24,7 +24,7 @@ Etapas, nesta ordem:
 |---|---|
 | `spec-coverage` | Todo item da spec tem eval (ou roteiro manual); nenhum eval aponta para ID inexistente |
 | `removed-evals` | Eval só pode ser apagado se a spec marcar o item como removido (`~~ID~~`) |
-| `phoenix-tools` | Os testes dos próprios scripts desta pasta e dos hooks (`tests/`) |
+| `phoenix-tools` | Os testes dos próprios scripts desta pasta e dos hooks (`tests/`). Só roda quando `scripts/` ou `.claude/hooks/` têm alterações não commitadas, no CI ou com `PHOENIX_TOOLS=1`; fora disso aparece como "pulado" |
 | `gates.d/*.sh` | As verificações da stack do projeto (rodar os evals, lint etc.) |
 
 Termina com `GATES OK (<modo>)` ou com a lista das etapas que falharam.
@@ -71,6 +71,9 @@ Rodar de novo atualiza a instalação (por exemplo, depois de `git -C .phoenix p
 Testes de `check_spec_coverage.py`, `check_removed_evals.py`, `acoplar.py` e dos hooks do Claude Code
 (`.claude/hooks/`), rodados pela etapa `phoenix-tools`. Se uma mudança num verificador ou hook quebrar a
 lógica dele, os próprios gates acusam.
+
+Os testes trabalham numa cópia mínima do processo (`tests/_skeleton.py`): só scripts, hooks, skills e
+modelos, nunca o código, os evals ou os artefatos do projeto (`target/`, `node_modules/`…).
 
 ```bash
 python3 -m unittest discover -s scripts/tests
