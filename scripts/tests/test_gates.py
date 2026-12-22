@@ -68,6 +68,22 @@ class TestEtapaPhoenixTools(unittest.TestCase):
     def test_ci_forca(self):
         self.assertRan(self.gates(CI="true"))
 
+    def test_python3_que_nao_executa_cai_para_python(self):
+        # Simula o atalho da Microsoft Store: um "python3" no PATH que só sai com erro.
+        fakebin = Path(self._tmp.name) / "bin"
+        fakebin.mkdir()
+        if os.name == "nt":
+            (fakebin / "python3.cmd").write_text("@exit /b 9009\r\n", encoding="utf-8")
+            (fakebin / "python.cmd").write_text(f'@"{sys.executable}" %*\r\n', encoding="utf-8")
+        else:
+            (fakebin / "python3").write_text("#!/bin/sh\necho 'Python não encontrado' >&2\nexit 9\n",
+                                             encoding="utf-8")
+            (fakebin / "python3").chmod(0o755)
+            (fakebin / "python").symlink_to(sys.executable)
+        out = self.gates(PATH=str(fakebin) + os.pathsep + os.environ["PATH"], PHOENIX_TOOLS="1")
+        self.assertIn("GATES OK", out)
+        self.assertRan(out)
+
 
 if __name__ == "__main__":
     unittest.main()
