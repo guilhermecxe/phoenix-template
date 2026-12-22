@@ -159,9 +159,15 @@ class TestGatesQueNaoRodam(HooksBase):
         self.assertIn("Os gates não rodaram", out["systemMessage"])
 
     def test_bash_que_nao_acha_o_script_libera_com_aviso(self):
-        fake = Path(self._tmp.name) / "fake-bash.sh"
-        fake.write_text("#!/bin/sh\necho \"$1: No such file or directory\" >&2\nexit 127\n", encoding="utf-8")
-        fake.chmod(0o755)
+        # Um "bash" falso que sai com 127, como o do WSL ao não achar o script.
+        # No Windows um .sh não é executável, então o falso é um .cmd.
+        if os.name == "nt":
+            fake = Path(self._tmp.name) / "fake-bash.cmd"
+            fake.write_text("@echo %1: No such file or directory>&2\r\n@exit /b 127\r\n", encoding="utf-8")
+        else:
+            fake = Path(self._tmp.name) / "fake-bash.sh"
+            fake.write_text("#!/bin/sh\necho \"$1: No such file or directory\" >&2\nexit 127\n", encoding="utf-8")
+            fake.chmod(0o755)
         self.edit("s", "quebrado.txt")
         out = self.stop_with_bash(str(fake))
         self.assertNotIn("decision", out)

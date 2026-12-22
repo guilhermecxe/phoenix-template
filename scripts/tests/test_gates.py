@@ -8,7 +8,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _skeleton import copy_phoenix  # noqa: E402
+from _skeleton import ROOT, copy_phoenix  # noqa: E402
+
+sys.path.insert(0, str(ROOT / ".claude/hooks"))
+from stop_gates import find_bash  # noqa: E402  — no Windows, o bash do Git (nunca o do WSL)
 
 
 def git(cwd, *args):
@@ -31,7 +34,10 @@ class TestEtapaPhoenixTools(unittest.TestCase):
 
     def gates(self, **env):
         base = {k: v for k, v in os.environ.items() if k not in ("CI", "PHOENIX_TOOLS")}
-        result = subprocess.run(["bash", "scripts/gates.sh", "--fast"], cwd=self.repo, capture_output=True,
+        bash = find_bash()
+        if bash is None:
+            self.skipTest("bash do Git for Windows não encontrado")
+        result = subprocess.run([bash, "scripts/gates.sh", "--fast"], cwd=self.repo, capture_output=True,
                                 text=True, env={**base, **env}, timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout
