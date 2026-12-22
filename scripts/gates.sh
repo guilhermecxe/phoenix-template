@@ -9,7 +9,8 @@
 # Gates fixos (independentes de linguagem):
 #   spec-coverage   todo item da spec tem eval; nenhum eval aponta para ID inexistente
 #   removed-evals   eval apagado exige item marcado como removido (~~ID~~) na spec
-#   phoenix-tools   testes dos próprios verificadores
+#   phoenix-tools   testes dos próprios verificadores e hooks. Só roda quando scripts/ ou .claude/hooks/
+#                   têm alterações não commitadas, no CI (CI=true) ou com PHOENIX_TOOLS=1; senão, é pulado
 # Gates do projeto (dependem da linguagem/stack): cada scripts/gates.d/*.sh, em ordem alfabética.
 #   Configure com a skill /iniciar ou veja scripts/gates.d/README.md.
 #
@@ -42,7 +43,18 @@ step() {
 
 step "spec-coverage" "$PY" scripts/check_spec_coverage.py
 step "removed-evals" "$PY" scripts/check_removed_evals.py
-step "phoenix-tools" "$PY" -m unittest discover -q -s scripts/tests 2>&1
+# Os testes das ferramentas só pegam algo quando as ferramentas mudam. No dia a dia de um projeto,
+# rodá-los a cada commit e a cada fim de sessão só custa tempo.
+tools_changed() {
+  git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 0  # sem git: roda por segurança
+  [ -n "$(git status --porcelain --untracked-files=all -- scripts .claude/hooks 2>/dev/null)" ]
+}
+if [ "${PHOENIX_TOOLS:-0}" = "1" ] || [ "${CI:-}" = "true" ] || tools_changed; then
+  step "phoenix-tools" "$PY" -m unittest discover -q -s scripts/tests 2>&1
+else
+  echo "── phoenix-tools"
+  echo "pulado: scripts/ e .claude/hooks/ sem alterações (PHOENIX_TOOLS=1 força)"
+fi
 
 shopt -s nullglob
 project_gates=(scripts/gates.d/*.sh)

@@ -6,7 +6,6 @@ vermelhos; a outra só conversa e lê. Só a primeira pode ser bloqueada no Stop
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +13,8 @@ import unittest
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _skeleton import copy_phoenix  # noqa: E402
 
 
 def git(cwd, *args):
@@ -24,10 +25,8 @@ class HooksBase(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self._tmp.name) / "projeto"
-        shutil.copytree(TEMPLATE, self.repo, ignore=shutil.ignore_patterns(".git", "__pycache__", ".phoenix-state"))
-        # Sem os testes das ferramentas na cópia: o Stop roda os gates, que rodariam estes testes de novo.
-        shutil.rmtree(self.repo / "scripts/tests")
-        (self.repo / "scripts/tests").mkdir()
+        # Só os arquivos do Phoenix: nada do código, dos evals ou dos gates do projeto real.
+        copy_phoenix(self.repo)
         # Gate do projeto que falha enquanto existir o arquivo "quebrado.txt".
         (self.repo / "scripts/gates.d/30-teste.sh").write_text('[ ! -f quebrado.txt ]\n', encoding="utf-8")
         git(self.repo, "init", "-q", "-b", "main")
