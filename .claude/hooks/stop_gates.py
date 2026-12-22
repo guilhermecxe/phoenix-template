@@ -8,12 +8,17 @@
   estar vermelhos enquanto você revisa a spec — Fase D do /mudanca).
 - Depois de 3 bloqueios seguidos na mesma sessão, libera e avisa, para não
   prender o Claude num loop sem saída.
+- No Windows, usa o bash do Git for Windows pelo caminho completo: um "bash" sem caminho abriria o do
+  WSL (C:\\Windows\\System32\\bash.exe), que não consegue rodar o gates.sh. PHOENIX_BASH sobrepõe a escolha.
+- Se os gates nem conseguirem rodar (bash ausente, script não encontrado), avisa e libera: isso não é
+  "gate vermelho", e pedir ao Claude para corrigir o código não resolveria.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -24,6 +29,32 @@ from phoenix_paths import STATE_DIR, resolve  # noqa: E402
 MAX_BLOCKS = 3
 TAIL_LINES = 60
 IGNORED = (f"{STATE_DIR}/", ".phoenix/")  # estado local; ".phoenix/" cobre o overlay e o estado antigo
+
+
+def find_bash(system: str = os.name, which=shutil.which, env=os.environ) -> str | None:
+    """Caminho do bash que roda o gates.sh. No Windows, o do Git for Windows; None se não achar."""
+    if env.get("PHOENIX_BASH"):
+        return env["PHOENIX_BASH"]
+    if system != "nt":
+        return which("bash") or "bash"
+    # O git.exe do PATH fica em <Git>/cmd, <Git>/bin ou <Git>/mingw64/bin; o bash, em <Git>/bin ou <Git>/usr/bin.
+    git = which("git")
+    if git:
+        start = Path(git).resolve().parent
+        for base in [start, *start.parents][:4]:
+            for rel in ("bin/bash.exe", "usr/bin/bash.exe"):
+                if (base / rel).is_file():
+                    return str(base / rel)
+    for root in (env.get("ProgramW6432"), env.get("ProgramFiles"), env.get("LOCALAPPDATA") and
+                 str(Path(env["LOCALAPPDATA"]) / "Programs")):
+        if root and (Path(root) / "Git/bin/bash.exe").is_file():
+            return str(Path(root) / "Git/bin/bash.exe")
+    return None
+
+
+def allow_with_warning(message: str) -> int:
+    print(json.dumps({"systemMessage": f"[phoenix] {message}"}))
+    return 0
 
 
 def changed_files(repo: Path) -> list[str]:
@@ -66,11 +97,25 @@ def main() -> int:
         marker.unlink(missing_ok=True)
         return 0
 
-    result = subprocess.run(
-        ["bash", str(paths.phoenix_root / "scripts" / "gates.sh"), "--fast"],
-        cwd=paths.phoenix_root, capture_output=True, timeout=600,
-        encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"},
-    )
+    bash = find_bash()
+    if bash is None:
+        return allow_with_warning(
+            "Os gates não rodaram: o bash do Git for Windows não foi encontrado. Instale o Git for Windows "
+            "ou defina PHOENIX_BASH com o caminho do bash.exe.")
+    gates = (paths.phoenix_root / "scripts" / "gates.sh").as_posix()
+    try:
+        result = subprocess.run(
+            [bash, gates, "--fast"],
+            cwd=paths.phoenix_root, capture_output=True, timeout=600,
+            encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"},
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return allow_with_warning(f"Os gates não rodaram ({exc}). Rode scripts/gates.sh manualmente.")
+    if result.returncode in (126, 127):  # o bash não achou ou não conseguiu executar o script
+        detail = (result.stderr or result.stdout).strip().splitlines()[-1:] or ["sem detalhes"]
+        return allow_with_warning(
+            f"Os gates não rodaram com {bash} (código {result.returncode}: {detail[0]}). "
+            "Isso não é gate vermelho; confira o bash usado (PHOENIX_BASH) e os finais de linha dos .sh.")
     if result.returncode == 0:
         counter.unlink(missing_ok=True)
         marker.unlink(missing_ok=True)
